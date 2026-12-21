@@ -1,66 +1,59 @@
+
 import time
 import streamlit as st
 
 st.title("⏱️ เกมเติมศัพท์จับเวลา")
 
-# 1. กำหนดค่าเริ่มต้นใน session_state ถ้ายังไม่มี
-if "ans1_val" not in st.session_state:
-    st.session_state.ans1_val = ""
-if "ans2_val" not in st.session_state:
-    st.session_state.ans2_val = ""
+# 1. กำหนดค่าเริ่มต้น
+for i in range(1, 11):
+    if f"ans{i}_val" not in st.session_state:
+        st.session_state[f"ans{i}_val"] = ""
 
-
-
-# 📌 ฟังก์ชันเคลียร์ค่าเมื่อกดปุ่มเริ่มใหม่
+# 2. ฟังก์ชันเริ่มเกมใหม่
 def reset_game():
-    st.session_state.ans1_val = ""  # เคลียร์ค่าช่องข้อ 1
-    st.session_state.ans2_val = ""  # เคลียร์ค่าช่องข้อ 2
-    st.session_state.start = time.time()  # เริ่มเวลาใหม่
-    st.session_state.is_ended = False  # ปิด Dialog
+    for i in range(1, 11):
+        st.session_state[f"ans{i}_val"] = ""
 
+    st.session_state.start = time.time()
+    st.session_state.is_ended = False
 
-# ----------------------------------------------------
-# 📌 ฟังก์ชัน MessageBox (Dialog)
-# ----------------------------------------------------
+# 3. ฟังก์ชันแสดงผลคะแนน
 @st.dialog("📊 สรุปผลการเล่นเกม")
-def show_result_dialog(ans1, ans2):
+def show_result_dialog(answers):
     st.balloons()
+
+    correct_answers = [
+        "apple", "fish", "banana", "orange", "lemon",
+        "pen", "ruler", "books", "scissors", "key"
+    ]
+
     score = 0
 
-    u_ans1 = ans1.strip().lower()
-    u_ans2 = ans2.strip().lower()
+    for i in range(10):
+        user_answer = answers[i].strip().lower()
 
-    # ตรวจข้อ 1
-    if u_ans1 == "apple":
-        st.success("✅ ข้อ 1: ถูกต้อง")
-        score += 1
-    else:
-        st.error(f"❌ ข้อ 1: ยังไม่ถูกต้อง (คุณตอบ '{u_ans1}')")
+        if user_answer == correct_answers[i]:
+            st.success(f"✅ ข้อ {i+1}: ถูกต้อง")
+            score += 1
+        else:
+            st.error(
+                f"❌ ข้อ {i+1}: ยังไม่ถูกต้อง "
+                f"(คุณตอบ '{user_answer}')"
+            )
 
-    # ตรวจข้อ 2
-    if u_ans2 == "fish":
-        st.success("✅ ข้อ 2: ถูกต้อง")
-        score += 1
-    else:
-        st.error(f"❌ ข้อ 2: ยังไม่ถูกต้อง (คุณตอบ '{u_ans2}')")
+    st.info(f"🏆 ได้คะแนนรวม: {score}/10 คะแนน")
 
-    # ✏️ [พื้นที่สำหรับนักเรียน]: เพิ่มตรวจข้อ 3, 4 ตรงนี้
-
-    st.info(f"🏆 ได้คะแนนรวม: {score} คะแนน")
-
-    if score == 2:
+    if score == 10:
         st.success("🎉 You win!")
     else:
         st.error("💀 You lose!")
 
-
-# ----------------------------------------------------
-# 1. ปุ่มเริ่มเล่นเกม
-# ----------------------------------------------------
+# 4. ปุ่มเริ่มเกม
 st.button("🎮 เริ่มเล่นเกม", on_click=reset_game)
 
-# 2. แถบแสดงเวลานับถอยหลัง
+# 5. แถบแสดงเวลานับถอยหลัง
 if "start" in st.session_state and not st.session_state.get("is_ended", False):
+
     time_left = int(30 - (time.time() - st.session_state.start))
 
     if time_left > 0:
@@ -71,25 +64,70 @@ if "start" in st.session_state and not st.session_state.get("is_ended", False):
 
 st.divider()
 
-# 3. ช่องรับคำตอบ (ใช้ value ผูกกับตัวแปรตรงๆ เพื่อสั่งเคลียร์ได้)
+# 6. ช่องรับคำตอบ 10 ข้อ
+
 ans1 = st.text_input(
     "ข้อ 1: An `a _ _ l e` a day keeps the doctor away. 🍎",
-    value=st.session_state.ans1_val,
+    value=st.session_state.ans1_val
 )
+
 ans2 = st.text_input(
     "ข้อ 2: Cats love to eat `f _ s h`. 🐟",
-    value=st.session_state.ans2_val,
+    value=st.session_state.ans2_val
 )
 
-# อัปเดตค่าล่าสุดเข้าตัวแปร
-st.session_state.ans1_val = ans1
-st.session_state.ans2_val = ans2
+ans3 = st.text_input(
+    "ข้อ 3: Monkeys love to eat `b _ _ _ _ _`. 🍌",
+    value=st.session_state.ans3_val
+)
 
-# ✏️ [พื้นที่สำหรับนักเรียน]: เพิ่มข้อ 3, 4 ตรงนี้
+ans4 = st.text_input(
+    "ข้อ 4: I drink a glass of `o _ _ _ _ _` juice. 🍊",
+    value=st.session_state.ans4_val
+)
 
+ans5 = st.text_input(
+    "ข้อ 5: A yellow and sour fruit is a `l _ _ _ _`. 🍋",
+    value=st.session_state.ans5_val
+)
 
-# 4. ปุ่มส่งคำตอบ
+ans6 = st.text_input(
+    "ข้อ 6: I use a `p _ _` to write. 🖊️",
+    value=st.session_state.ans6_val
+)
+
+ans7 = st.text_input(
+    "ข้อ 7: I use a `r _ _ _ _` to draw straight lines. 📏",
+    value=st.session_state.ans7_val
+)
+
+ans8 = st.text_input(
+    "ข้อ 8: Students read `b _ _ _ _` at school. 📚",
+    value=st.session_state.ans8_val
+)
+
+ans9 = st.text_input(
+    "ข้อ 9: I use `s _ _ _ _ _ _ _` to cut paper. ✂️",
+    value=st.session_state.ans9_val
+)
+
+ans10 = st.text_input(
+    "ข้อ 10: I use a `k _ _` to open the door. 🔑",
+    value=st.session_state.ans10_val
+)
+
+# 7. อัปเดตคำตอบ
+answers = [
+    ans1, ans2, ans3, ans4, ans5,
+    ans6, ans7, ans8, ans9, ans10
+]
+
+for i in range(1, 11):
+    st.session_state[f"ans{i}_val"] = answers[i-1]
+
+# 8. ปุ่มส่งคำตอบ
 if "start" in st.session_state and not st.session_state.get("is_ended", False):
+
     if st.button("📥 ส่งคำตอบ"):
         st.session_state.is_ended = True
         st.rerun()
@@ -97,9 +135,10 @@ if "start" in st.session_state and not st.session_state.get("is_ended", False):
     time.sleep(1)
     st.rerun()
 
-# 5. แสดง Dialog ผลลัพธ์
+# 9. แสดงผลลัพธ์
 if st.session_state.get("is_ended", False):
-    show_result_dialog(ans1, ans2)
+    show_result_dialog(answers)
 
 st.divider()
+
 st.write("นายธนภัทร บารมี เลขที่ 25 ม.4/5")
